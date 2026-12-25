@@ -1,0 +1,85 @@
+name: Build Web and Publish to itch.io
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: itch-web
+  cancel-in-progress: false
+
+env:
+  GODOT_VERSION: "4.8"
+  GODOT_RELEASE: "4.8-stable"
+
+jobs:
+  export-and-publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Cache standard Godot and Web templates
+        id: cache-godot
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/godot-bin
+            ~/.local/share/godot/export_templates
+          key: godot-web-v1-${{ env.GODOT_RELEASE }}-linux-x86_64
+
+      - name: Install standard Godot and Web templates
+        if: steps.cache-godot.outputs.cache-hit != 'true'
+        working-directory: ${{ runner.temp }}
+        run: |
+          base="https://github.com/godotengine/godot/releases/download/$GODOT_RELEASE/Godot_v$GODOT_RELEASE"
+          templates="$HOME/.local/share/godot/export_templates/$GODOT_VERSION.stable"
+          mkdir -p ~/godot-bin "$templates"
+          curl -fsSL --retry 3 -o godot.zip "${base}_linux.x86_64.zip"
+          unzip -qo godot.zip -d ~/godot-bin
+          chmod +x ~/godot-bin/Godot_v${GODOT_RELEASE}_linux.x86_64
+          curl -fsSL --retry 3 -o templates.tpz "${base}_export_templates.tpz"
+          unzip -joq templates.tpz 'templates/web*.zip' -d "$templates"
+          test -s "$templates/web_nothreads_release.zip"
+
+      - name: Export Web build
+        run: |
+          godot="$HOME/godot-bin/Godot_v${GODOT_RELEASE}_linux.x86_64"
+          project="$RUNNER_TEMP/web-project"
+          python3 .github/prepare_web.py "$project"
+          mkdir -p build/web
+          "$godot" --headless --path "$project" --import
+          "$godot" --headless --path "$project" --export-release Web "$PWD/build/web/index.html"
+          for ext in html js wasm pck; do test -s "build/web/index.$ext"; done
+
+      - name: Save Web build
+        uses: actions/upload-artifact@v4
+        with:
+          name: rubiks-cube-trainer-web
+          path: build/web/
+          retention-days: 7
+
+      - name: Install butler
+        working-directory: ${{ runner.temp }}
+        run: |
+          curl -fsSL --retry 3 -o butler.zip https://broth.itch.zone/butler/linux-amd64/LATEST/archive/default
+          unzip -q butler.zip -d butler-bin
+          chmod +x butler-bin/butler
+          echo "$PWD/butler-bin" >> "$GITHUB_PATH"
+
+      - name: Publish HTML5 build
+        env:
+          BUTLER_API_KEY: ${{ secrets.BUTLER_API_KEY }}
+          ITCHIO_USERNAME: ${{ secrets.ITCHIO_USERNAME }}
+          ITCHIO_GAME: ${{ secrets.ITCHIO_GAME }}
+        run: |
+          : "${BUTLER_API_KEY:?Set BUTLER_API_KEY in GitHub Actions secrets}"
+          : "${ITCHIO_USERNAME:?Set ITCHIO_USERNAME in GitHub Actions secrets}"
+          : "${ITCHIO_GAME:?Set ITCHIO_GAME to the itch.io project slug in GitHub Actions secrets}"
+          butler push --userversion "$GITHUB_SHA" build/web "$ITCHIO_USERNAME/$ITCHIO_GAME:html5"
