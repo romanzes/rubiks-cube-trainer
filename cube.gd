@@ -13,10 +13,10 @@ signal swipe(move)
 func _ready():
 	cam = Camera3D.new()
 	cam.projection = Camera3D.PROJECTION_ORTHOGONAL
-	cam.size = 7.88
+	cam.size = 8.45
 	cam.position.z = 12
 	get_parent().add_child.call_deferred(cam)
-	position = Vector3(2.44,0.49,0)
+	position = Vector3(0,-0.09,0)
 	home()
 
 func below():
@@ -124,7 +124,7 @@ func turn(m:String,instant=false):
 func pointer(e):
 	if e is InputEventMouseButton:
 		drag = null
-		if busy or not e.pressed or e.position.x<476 or e.position.y<90 or e.position.y>580:
+		if busy or not e.pressed or e.position.y<112 or e.position.y>652:
 			return
 		var o = to_local(cam.project_ray_origin(e.position))
 		var ray = basis.inverse()*Vector3.FORWARD
