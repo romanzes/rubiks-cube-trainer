@@ -16,7 +16,7 @@ var ui = Control.new()
 var data = {"level":0,"boards":[],"count":0}
 var level = 0
 var stage = 0
-var mode = "learn"
+var mode = "main"
 var board = 0
 var route = []
 var history = []
@@ -69,7 +69,7 @@ func _ready():
 	ui.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	ui.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	level = mini(data.level,COURSE.size()-1)
-	start(level,0)
+	render()
 
 func save():
 	var cfg = ConfigFile.new()
@@ -150,8 +150,10 @@ func _input(e):
 	if e.is_action_pressed("ui_cancel"):
 		if mode in ["learn","zen"]:
 			menu("home")
-		else:
+		elif mode=="home":
 			resume()
+		elif mode!="main":
+			menu("main")
 		return
 	if mode in ["learn","zen"]:
 		if guide and guide.swiped(e):
@@ -218,7 +220,7 @@ func btn(t,x,y,w,h,cb,bg="1a2334",fg=INK,size=17):
 		if not cube.busy: cb.call())
 	return b
 
-var previous = "learn"
+var previous = ""
 
 func resume():
 	mode = previous
@@ -244,13 +246,25 @@ func render():
 		ui.remove_child(child)
 		child.queue_free()
 	cube.visible = mode in ["learn","zen"]
+	if mode=="main":
+		caption(ProjectSettings.get_setting("application/config/name"),169,88,48,INK,true)
+		btn("Lessons",480,312,320,62,menu.bind("levels"),PALE,TEAL,21)
+		btn("Zen Mode",480,390,320,62,menu.bind("library"),"1a2334",INK,21)
+		btn("Exit",480,468,320,62,exit_game,"ffffff08",MUTED,20)
+		return
+	if mode=="ended":
+		caption("You can close this tab now.",300,65,28,INK,true)
+		btn("Main menu",530,404,220,54,menu.bind("main"),PALE,TEAL)
+		return
 	if not cube.visible:
-		btn("Resume",54,30,130,46,resume,PALE,TEAL)
+		btn("Main menu",54,30,144,46,menu.bind("main"))
+		if previous:
+			btn("Resume",212,30,130,46,resume,PALE,TEAL)
 		if mode=="home":
 			home_menu()
 		else:
 			btn("Lessons",901,30,145,46,menu.bind("levels"))
-			btn("Zen mode",1060,30,155,46,menu.bind("library"))
+			btn("Zen Mode",1060,30,155,46,menu.bind("library"))
 			catalog()
 		return
 
@@ -267,10 +281,17 @@ func render():
 func caption(t,y,h,size=20,color=INK,strong=false):
 	return label(t,160,y,960,h,size,color,strong,true)
 
+func exit_game():
+	if OS.has_feature("web"):
+		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED)
+		menu("ended")
+	else:
+		get_tree().quit()
+
 func home_menu():
 	caption(ProjectSettings.get_setting("application/config/name"),112,75,39,INK,true)
 	btn("Lessons",429,230,205,58,menu.bind("levels"),PALE,TEAL,20)
-	btn("Zen mode",646,230,205,58,menu.bind("library"),PALE,TEAL,20)
+	btn("Zen Mode",646,230,205,58,menu.bind("library"),PALE,TEAL,20)
 	var zen = previous=="zen"
 	var status = "%d × %d   •   %d moves"%[cube.n,cube.n,history.size()] if zen else COURSE[level][0]
 	caption(status,330,48,22,INK,true)
