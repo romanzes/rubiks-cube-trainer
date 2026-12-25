@@ -11,7 +11,7 @@ config_version=5
 [application]
 
 run/main_scene="res://main.tscn"
-config/name="Rubiks Cube Training"
+config/name="Rubik's Cube Trainer"
 config/features=PackedStringArray("4.8", "C#", "Mobile")
 config/icon="res://icon.svg"
 

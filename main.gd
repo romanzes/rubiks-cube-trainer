@@ -34,7 +34,11 @@ func _ready():
 	bold.font_names = ["Segoe UI","Arial"]
 	bold.font_weight = 700
 	var cfg = ConfigFile.new()
-	if cfg.load(SAVE)==OK:
+	var profile = SAVE
+	# Desktop user:// directories are named after the project.
+	if OS.has_feature("pc") and not FileAccess.file_exists(SAVE):
+		profile = OS.get_user_data_dir().get_base_dir().path_join("Rubiks Cube Training/studio.cfg")
+	if cfg.load(profile)==OK:
 		data = cfg.get_value("game","data",data)
 	var env = Environment.new()
 	env.background_mode = Environment.BG_COLOR
@@ -200,7 +204,7 @@ func render():
 	box(0,0,1280,80,"ffffff",0)
 	for i in 4:
 		box(42+i%2*19,22+(i>>1)*19,16,16,["06ab91","ffbd2e","3275ea","ff6752"][i],4)
-	label("Cube Studio",93,12,270,56,27,INK,true)
+	label(ProjectSettings.get_setting("application/config/name"),93,12,500,56,27,INK,true)
 	var learn = mode in ["learn","levels"]
 	btn("Lessons",815,16,130,48,menu.bind("levels"),PALE if learn else "ffffff",TEAL if learn else INK)
 	btn("Zen mode",951,16,130,48,menu.bind("library"),"ffffff" if learn else PALE,INK if learn else TEAL)
