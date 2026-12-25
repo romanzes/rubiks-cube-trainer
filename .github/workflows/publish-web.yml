@@ -21,13 +21,13 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           persist-credentials: false
 
       - name: Cache standard Godot and Web templates
         id: cache-godot
-        uses: actions/cache@v4
+        uses: actions/cache@v5
         with:
           path: |
             ~/godot-bin
@@ -59,7 +59,7 @@ jobs:
           for ext in html js wasm pck; do test -s "build/web/index.$ext"; done
 
       - name: Save Web build
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: rubiks-cube-trainer-web
           path: build/web/
@@ -79,7 +79,12 @@ jobs:
           ITCHIO_USERNAME: ${{ secrets.ITCHIO_USERNAME }}
           ITCHIO_GAME: ${{ secrets.ITCHIO_GAME }}
         run: |
-          : "${BUTLER_API_KEY:?Set BUTLER_API_KEY in GitHub Actions secrets}"
-          : "${ITCHIO_USERNAME:?Set ITCHIO_USERNAME in GitHub Actions secrets}"
-          : "${ITCHIO_GAME:?Set ITCHIO_GAME to the itch.io project slug in GitHub Actions secrets}"
+          missing=0
+          for key in BUTLER_API_KEY ITCHIO_USERNAME ITCHIO_GAME; do
+            if [[ -z "${!key}" ]]; then
+              echo "::error::Set $key in this repository's GitHub Actions secrets."
+              missing=1
+            fi
+          done
+          if [[ "$missing" == 1 ]]; then exit 1; fi
           butler push --userversion "$GITHUB_SHA" build/web "$ITCHIO_USERNAME/$ITCHIO_GAME:html5"
