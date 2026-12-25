@@ -29,6 +29,8 @@ const MUTED = "b4c1d4"
 const TEAL = "84eed8"
 const PALE = "20373e"
 const SAVE = "user://studio.cfg"
+var music = AudioStreamPlayer.new()
+var music_fade: Tween
 
 func _ready():
 	bold.font_names = ["Segoe UI","Arial"]
@@ -40,6 +42,10 @@ func _ready():
 		profile = OS.get_user_data_dir().get_base_dir().path_join("Rubiks Cube Training/studio.cfg")
 	if cfg.load(profile)==OK:
 		data = cfg.get_value("game","data",data)
+	music.stream = preload("res://focus.ogg")
+	music.volume_db = -60
+	add_child(music)
+	update_music()
 	var env = Environment.new()
 	env.background_mode = Environment.BG_CANVAS
 	env.background_canvas_max_layer = -1
@@ -70,6 +76,26 @@ func _ready():
 	ui.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	level = mini(data.level,COURSE.size()-1)
 	render()
+
+func update_music():
+	if music_fade:
+		music_fade.kill()
+	music_fade = create_tween()
+	if data.get("music",true) and mode!="ended":
+		if not music.playing:
+			music.play()
+		music.stream_paused = false
+		music_fade.tween_property(music,"volume_db",-10.0,1.4).set_trans(Tween.TRANS_SINE)
+	else:
+		music_fade.tween_property(music,"volume_db",-60.0,0.3)
+		music_fade.tween_callback(func(): music.stream_paused = true)
+
+func toggle_music():
+	data.music = not data.get("music",true)
+	update_music()
+	save()
+	if mode=="home":
+		render()
 
 func save():
 	var cfg = ConfigFile.new()
@@ -145,6 +171,9 @@ func shuffle_board():
 	render()
 
 func _input(e):
+	if e is InputEventKey and e.pressed and not e.echo and e.keycode==KEY_M and mode!="ended":
+		toggle_music()
+		return
 	if cube.busy:
 		return
 	if e.is_action_pressed("ui_cancel"):
@@ -232,9 +261,12 @@ func command(action):
 
 func menu(which):
 	cube.drag = null
+	var was_ended = mode=="ended"
 	if mode in ["learn","zen"]:
 		previous = mode
 	mode = which
+	if was_ended or mode=="ended":
+		update_music()
 	page = 0
 	render()
 
@@ -289,6 +321,7 @@ func exit_game():
 		get_tree().quit()
 
 func home_menu():
+	btn("Music %s   (M)"%("on" if data.get("music",true) else "off"),1040,30,184,46,toggle_music,PALE,TEAL)
 	caption(ProjectSettings.get_setting("application/config/name"),112,75,39,INK,true)
 	btn("Lessons",429,230,205,58,menu.bind("levels"),PALE,TEAL,20)
 	btn("Zen Mode",646,230,205,58,menu.bind("library"),PALE,TEAL,20)
