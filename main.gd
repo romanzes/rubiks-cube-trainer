@@ -23,7 +23,22 @@ var history = []
 var hint = false
 var won = false
 var save_error = false
+const LANGUAGES = ["en","de","ru","ja"]
+const LANGUAGE_NAMES = ["English","Deutsch","Русский","日本語"]
+const TEXT = preload("res://translations.gd").TEXT
 var bold = SystemFont.new()
+
+func localize(source: String) -> String:
+	var index = LANGUAGES.find(data.get("language","en"))
+	if index<=0 or not TEXT.has(source):
+		return source
+	return TEXT[source][index-1]
+
+func choose_language(code):
+	data.language = code
+	save()
+	menu("main")
+
 const INK = "f4f7ff"
 const MUTED = "b4c1d4"
 const TEAL = "84eed8"
@@ -35,6 +50,13 @@ var music_fade: Tween
 func _ready():
 	bold.font_names = ["Segoe UI","Arial"]
 	bold.font_weight = 700
+	var japanese = preload("res://Japanese.ttf")
+	bold.fallbacks = [japanese]
+	var regular = FontVariation.new()
+	regular.base_font = ThemeDB.fallback_font
+	regular.fallbacks = [japanese]
+	ui.theme = Theme.new()
+	ui.theme.default_font = regular
 	var cfg = ConfigFile.new()
 	var profile = SAVE
 	# Desktop user:// directories are named after the project.
@@ -42,6 +64,8 @@ func _ready():
 		profile = OS.get_user_data_dir().get_base_dir().path_join("Rubiks Cube Training/studio.cfg")
 	if cfg.load(profile)==OK:
 		data = cfg.get_value("game","data",data)
+	if data.get("language","") not in LANGUAGES:
+		mode = "language"
 	music.stream = preload("res://focus.ogg")
 	music.volume_db = -60
 	add_child(music)
@@ -183,7 +207,7 @@ func _input(e):
 			menu("home")
 		elif mode=="home":
 			resume()
-		elif mode!="main":
+		elif mode!="main" and data.get("language","") in LANGUAGES:
 			menu("main")
 		return
 	if mode in ["learn","zen"]:
@@ -223,7 +247,7 @@ func box(x,y,w,h,c="ffffff",r=16):
 
 func label(t,x,y,w,h,size=17,c=INK,strong=false,center=false):
 	var l = Label.new()
-	l.text = str(t)
+	l.text = localize(str(t))
 	l.add_theme_color_override("font_color",Color(c))
 	l.add_theme_font_size_override("font_size",size)
 	if strong:
@@ -237,7 +261,7 @@ func label(t,x,y,w,h,size=17,c=INK,strong=false,center=false):
 
 func btn(t,x,y,w,h,cb,bg="1a2334",fg=INK,size=17):
 	var b = Button.new()
-	b.text = t
+	b.text = localize(t)
 	b.add_theme_font_override("font",bold)
 	b.add_theme_font_size_override("font_size",size)
 	for state in ["normal","hover","pressed","focus"]:
@@ -280,11 +304,18 @@ func render():
 		ui.remove_child(child)
 		child.queue_free()
 	cube.visible = mode in ["learn","zen"]
+	if mode=="language":
+		caption("Choose a language",156,80,40,INK,true)
+		for i in LANGUAGES.size():
+			var selected = data.get("language","")==LANGUAGES[i]
+			btn(LANGUAGE_NAMES[i],480,270+i*78,320,62,choose_language.bind(LANGUAGES[i]),PALE if selected else "1a2334",TEAL if selected else INK,21)
+		return
 	if mode=="main":
 		caption(ProjectSettings.get_setting("application/config/name"),169,88,48,INK,true)
 		btn("Lessons",480,312,320,62,menu.bind("levels"),PALE,TEAL,21)
 		btn("Zen Mode",480,390,320,62,menu.bind("library"),"1a2334",INK,21)
-		btn("Exit",480,468,320,62,exit_game,"ffffff08",MUTED,20)
+		btn("Settings",480,468,320,62,menu.bind("language"),"1a2334",INK,21)
+		btn("Exit",480,546,320,62,exit_game,"ffffff08",MUTED,20)
 		return
 	if mode=="ended":
 		caption("You can close this tab now.",300,65,28,INK,true)
@@ -303,7 +334,7 @@ func render():
 		return
 
 	var home = btn("",34,32,52,52,menu.bind("home"),"ffffff0e")
-	home.tooltip_text = "Home  •  Esc"
+	home.tooltip_text = localize("Home  •  Esc")
 	home.draw.connect(func():
 		home.draw_polyline(PackedVector2Array([Vector2(14,25),Vector2(26,14),Vector2(38,25)]),Color(INK),2.2,true)
 		home.draw_polyline(PackedVector2Array([Vector2(17,23),Vector2(17,37),Vector2(23,37),Vector2(23,29),Vector2(29,29),Vector2(29,37),Vector2(35,37),Vector2(35,23)]),Color(INK),2.2,true))
@@ -328,7 +359,7 @@ func home_menu():
 	btn("Lessons",429,230,205,58,menu.bind("levels"),PALE,TEAL,20)
 	btn("Zen Mode",646,230,205,58,menu.bind("library"),PALE,TEAL,20)
 	var zen = previous=="zen"
-	var status = "%d × %d   •   %d moves"%[cube.n,cube.n,history.size()] if zen else COURSE[level][0]
+	var status = localize("%d × %d   •   %d moves")%[cube.n,cube.n,history.size()] if zen else COURSE[level][0]
 	caption(status,330,48,22,INK,true)
 	btn("Reset view",477 if won else 398,404,154,50,command.bind(cube.home))
 	if not won:
@@ -383,14 +414,14 @@ func hint_note():
 		if index<0:
 			return "Move the marked corner between yellow, green and red. Its white sticker should be on red."
 		return COURSE[level][6].split("|")[index]
-	return "Move %d of %d"%[step+1,route.size()]
+	return localize("Move %d of %d")%[step+1,route.size()]
 
 func describe(m):
 	if m.length()>1 and m[1]!="'":
 		return "Swipe the middle strip along the arrow."
 	var color = cube.center_color(m[0])
 	var direction = "counterclockwise" if m.ends_with("'") else "clockwise"
-	var instruction = "Turn the %s face %s."%[color,direction]
+	var instruction = localize("Turn the %s face %s.")%[localize(color),localize(direction)]
 	return instruction if level<4 else instruction+"    ·    "+m
 
 func lesson():
@@ -418,10 +449,10 @@ func lesson():
 			note = "Bring the next corner into position." if m[0]=="U" else notes[["R'","D'","R","D"].find(m)]
 		caption(describe(m),607,43,24,TEAL,true)
 		caption(note,651,36,18,INK)
-		var action = btn("Tap to demonstrate   ·   %d / %d"%[idx+1,route.size()],420,696,440,43,play.bind(m),"00000000",MUTED,16)
-		action.tooltip_text = "Show this move"
+		var action = btn(localize("Tap to demonstrate   ·   %d / %d")%[idx+1,route.size()],420,696,440,43,play.bind(m),"00000000",MUTED,16)
+		action.tooltip_text = localize("Show this move")
 	else:
-		caption("Practice %d of 3"%stage,74,32,17,TEAL,true)
+		caption(localize("Practice %d of 3")%stage,74,32,17,TEAL,true)
 		caption(practice_tip(),106,58,18,MUTED)
 		if hint:
 			caption(describe(m),605,42,22,TEAL,true)
@@ -443,7 +474,7 @@ func advance():
 
 func catalog():
 	var learn = mode=="levels"
-	label("Choose a lesson" if learn else "Zen mode",62,108,750,65,36,INK,true)
+	label("Choose a lesson" if learn else "Zen Mode",62,108,750,65,36,INK,true)
 	label("Each lesson includes a demonstration and three practice puzzles." if learn else "Create a cube or resume a saved one. Every turn saves automatically.",64,172,950,36,19,MUTED)
 	if not learn:
 		for i in 6:
@@ -465,9 +496,9 @@ func catalog():
 		else:
 			box(x,y,371,146,"101521")
 		var b = {} if learn else data.boards[id]
-		label(("LESSON  %02d"%(i+1)) if learn else "CUBE  %02d"%b.id,x+22,y+12,280,32,15,TEAL if unlocked else MUTED,true)
+		label((localize("LESSON  %02d")%(i+1)) if learn else localize("CUBE  %02d")%b.id,x+22,y+12,280,32,15,TEAL if unlocked else MUTED,true)
 		label(COURSE[i][0] if learn else "%d × %d"%[b.size,b.size],x+22,y+46,332,44,23,INK if unlocked else MUTED,true)
-		label(("Completed" if i<data.level else ("Start lesson" if unlocked else "Locked")) if learn else "%d moves"%b.moves.size(),x+22,y+96,260,34,16,MUTED)
+		label(("Completed" if i<data.level else ("Start lesson" if unlocked else "Locked")) if learn else localize("%d moves")%b.moves.size(),x+22,y+96,260,34,16,MUTED)
 		if unlocked:
 			label("→",x+313,y+88,43,45,25,TEAL,true)
 
