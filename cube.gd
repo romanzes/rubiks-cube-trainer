@@ -85,6 +85,35 @@ func build(size):
 						t.quaternion = Quaternion(Vector3.BACK,d)
 						t.set_meta("dir",d)
 
+# Attach the rings before scrambling so they follow the same piece through every turn.
+func mark_corner(location: Vector3):
+	for part in parts:
+		if not part.position.is_equal_approx(location):
+			continue
+		var ring = TorusMesh.new()
+		ring.inner_radius = 0.105
+		ring.outer_radius = 0.17
+		var ink = StandardMaterial3D.new()
+		ink.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		ink.albedo_color = Color("11192a")
+		ring.material = ink
+		for tile in part.get_children():
+			var marker = MeshInstance3D.new()
+			marker.mesh = ring
+			marker.rotation.x = PI/2
+			marker.position.z = 0.069
+			tile.add_child(marker)
+		return
+
+# A middle-slice swipe can move the centers independently of the camera.
+func center_color(face):
+	var target = DIR[FACES.find(face)]
+	for part in parts:
+		if part.position.is_equal_approx(target):
+			var original = part.get_child(0).get_meta("dir")
+			return ["red","yellow","orange","white","green","blue"][DIR.find(original)]
+	return ""
+
 func solved():
 	# Whole-cube rotations made by turning parallel slices also count.
 	var faces = {}

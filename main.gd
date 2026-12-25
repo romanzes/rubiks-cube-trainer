@@ -1,15 +1,15 @@
 extends Node3D
 
 const COURSE = [
-["Your first turn","Centers identify each face. Edges have two colors and corners have three.\nR means right, U means top, and F means front. An apostrophe reverses the turn.","R","U'","F","R'","Swipe up along the arrow. The red center stays in place."],
-["The white cross","Build a white plus underneath. Find a white edge on top and match its other color to the side center. Turn that side twice. Repeat for each edge. Orbit to inspect the underside.","F F","R R","U F F","F F R R","Bring the white edge halfway down.|Finish the half turn. White faces down and green meets its center."],
-["First corners","Find a white corner above its matching slot on the front right, white facing right. Lift the slot, slide the corner in and close it. For other slots, change which side you face.","R U R'","U' R U R'","F F R U R'","L' U' L R U R'","Lift the right side to open the slot.|Swing the white corner toward the opening.|Lower the right side to restore the cross."],
-["Middle edges","Choose a top edge without yellow. Match its front color to the center. If the top color belongs on the right, use this insertion. For the left, mirror R with L and reverse every turn.","U R U' R' U' F' U F","U' L' U L U F U' F'","U U R U' R' U' F' U F","R U R' U R U' R' U' F' U F","Move the edge away from its slot.|Lift the right column.|Bring the edge back.|Close the right side.|Move the displaced corner aside.|Open the front slot.|Pair the corner with the edge.|Close the front to finish the middle layer."],
-["Yellow cross","Ignore the corners. Hold a yellow line horizontally or an L at the back and left. Run this sequence and check again. From a dot, start on any side. Repeat until all four edges show yellow.","F R U R' U' F'","U F R U R' U' F'","F R U R' U' F' U F R U R' U' F'","U' F R U R' U' F'","Open the front.|Lift the right side.|Shift the top edges.|Return the right side.|Reverse the top shift.|Close the front and check the yellow edges."],
-["Match the edges","Turn the top until two side colors match their centers. Hold adjacent matches at the back and right. If opposite, run the sequence once and realign. Check the sides after the final turn.","R U R' U R U U R' U","U R U R' U R U U R' U","U U R U R' U R U U R' U","U' R U R' U R U U R' U","Lift the right side.|Advance the top.|Close the right side.|Advance again.|Lift the next pair.|Start a half turn.|Finish the half turn.|Restore the right side.|Align the side colors."],
-["Place the corners","A corner belongs between the three centers of its colors, even when twisted. Hold one correctly placed corner at top front right. If none fit, start anywhere. Cycle the other three once or twice.","U R U' L' U R' U' L","U R U' L' U R' U' L U R U' L' U R' U' L","U B U' F' U B' U' F","U R U' L' U R' U' L @ U @@ U'","Move the reference corner aside.|Lift the right slot.|Return the top.|Lift the left slot.|Shift the top again.|Close the right slot.|Undo the shift.|Close the left slot and check all triples."],
-["Twist to finish","Keep the same front. Repeat R' D' R D twice or four times until the top front right corner shows yellow on top. Always finish all four moves. Turn only U to bring in the next corner. The lower layers recover at the end.","@ U @@ U'","@@ U @ U'","@ U U @@ U U","@ U @ U @ U U","Lower the working corner.|Move the bottom aside.|Raise the right column.|Restore the bottom. Finish the full set before moving on."],
-["Put it together","Combine the stages. Look for the first unfinished layer, solve it, then check again. These short solves mix familiar patterns. Use hints to see one possible route.","R U R' U R U' R' U' F' U F","F F R U R' U R U' R' U' F' U F","U R U' R' U' F' U F F R U R' U' F'","R U R' U R U' R' U' F' U F F R U R' U' F' R U R' U R U U R' U","Insert the white corner.|Slide it into the slot.|Close the first layer.|Move the edge away from its slot.|Lift the right column.|Bring the edge back.|Close the right side.|Move the corner aside.|Open the front slot.|Pair the corner and edge.|Close the front."]
+["Your first turn","The center sticker names each face. Edges have two colors and corners have three.\nImagine looking straight at the named center to tell which way is clockwise.","R","U'","F","R'","Swipe along the arrow. Watch the stickers move around the red center."],
+["The white cross","Build a plus around the white center. Find the white and green edge beside the yellow center.\nIts green sticker already matches the green center. Two turns will put white beside white.","F F","R R","U F F","F F R R","Swipe along the arrow to move the white and green edge halfway to its home.|Turn green again. The white sticker now sits beside the white center."],
+["Your first corner","The rings mark one corner. Its three stickers always travel together.\nMatch them to the white, green and red centers.","R U R'","U R'","R U R'","U' R U R'","Follow the arrow to move the marked corner between yellow, red and blue.|Move the corner back between yellow, green and red. The white sticker will be on the green face.|Return the marked corner to the white face and restore the white cross."],
+["Middle edges","Find the green and red edge beside the yellow center. Its green sticker matches the green center.\nThe edge belongs between green and red. Save the white corner as you move the edge into place.","U R U' R' U' F' U F","U R U' R' U' F' U F","U U R U' R' U' F' U F","R U R' U R U' R' U' F' U F","Move the edge away from its slot.|Turn red to free the white corner.|Bring the edge back.|Turn red back to protect the white cross.|Move the corner aside.|Open the slot by turning green.|Pair the corner with the edge.|Turn green back to finish the middle layer."],
+["Yellow cross","Make a cross around the yellow center. Ignore the corners for now.\nYou’ll see short move names too. F means green, R red and U yellow in the starting view. An apostrophe reverses a turn.","F R U R' U' F'","U F R U R' U' F'","F R U R' U' F' U F R U R' U' F'","U' F R U R' U' F'","Follow the arrow to start the pattern.|Turn red to free the edges.|Shift the yellow layer.|Reverse the red turn.|Reverse the yellow turn.|Turn green back and check the yellow edges."],
+["Match the edges","Match the edges of the yellow cross to the centers around it.\nBlue and red already match. This pattern swaps the green and orange edges.","R U R' U R U U R' U","U R U R' U R U U R' U","U U R U R' U R U U R' U","U' R U R' U R U U R' U","Start with a red turn.|Move the yellow layer one step.|Reverse the red turn.|Turn yellow again.|Move the next pair.|Start a half turn.|Finish the half turn.|Restore the red face.|Check each edge against its center."],
+["Place the corners","A corner belongs between its three matching centers, even if twisted. Keep the yellow, green and red corner in place while cycling the other three. L means orange in our starting view.","U R U' L' U R' U' L","U R U' L' U R' U' L U R U' L' U R' U' L","U B U' F' U B' U' F","U R U' L' U R' U' L @ U @@ U'","Move the reference corner aside.|Open the red slot.|Reverse the yellow turn.|Open the orange slot.|Shift the yellow layer again.|Close the red slot.|Undo the shift.|Close the orange slot and check the corners."],
+["Twist to finish","Work where yellow, green and red meet. Repeat the four moves until yellow faces the same way as its center. D means white. Finish each set before turning yellow to bring in another corner.","@ U @@ U'","@@ U @ U'","@ U U @@ U U","@ U @ U @ U U","Move the corner onto the white face.|Turn white to move the corner aside.|Reverse the red turn.|Restore the white layer. Complete the set even if other pieces look scrambled."],
+["Put it together","Combine the stages. Look for the first unfinished layer, solve it, then check again. These short solves mix familiar patterns. Use hints to see one possible route.","R U R' U R U' R' U' F' U F","F F R U R' U R U' R' U' F' U F","U R U' R' U' F' U F F R U R' U' F'","R U R' U R U' R' U' F' U F F R U R' U' F' R U R' U R U U R' U","Free the white corner.|Move the corner into position.|Restore the white layer.|Move the edge away from its slot.|Turn red to free the corner.|Bring the edge back.|Reverse the red turn.|Move the corner aside.|Open the green slot.|Pair the corner and edge.|Restore the green face."]
 ]
 var cube = preload("res://cube.gd").new()
 var ui = Control.new()
@@ -110,9 +110,11 @@ func start(l,s):
 	level = l
 	stage = s
 	history = []
-	hint = false
+	hint = s==1 and l>=2
 	won = false
 	cube.build(3)
+	if l==2:
+		cube.mark_corner(Vector3(1,-1,1))
 	route = Array(COURSE[l][2+s].replace("@","R' D' R D R' D' R D ").split(" ",false))
 	for i in range(route.size()-1,-1,-1):
 		cube.turn(inverse(route[i]),true)
@@ -336,10 +338,10 @@ func home_menu():
 	else:
 		btn("Restart",649 if won else 728,404,154,50,start.bind(level,stage))
 	caption("Swipe a row to turn it. Drag outside the cube to look around.",525,38,18,MUTED)
-	caption("R right    L left    U top    D bottom    F front    B back",568,38,17,MUTED)
+	caption("Starting colors     R red    L orange    U yellow    D white    F green    B blue",568,38,17,MUTED)
 	caption("Shift reverses a turn. Z undoes it. Space plays the next demo move.",609,38,17,MUTED)
 
-func suggestion():
+func route_progress():
 	# Track detours separately so reversing a mistake resumes the demonstration.
 	var step = 0
 	var detour = []
@@ -351,15 +353,45 @@ func suggestion():
 		else:
 			detour.append(move)
 	if not detour.is_empty():
-		return inverse(detour.back())
-	return route[step] if step<route.size() else ""
+		return [step, inverse(detour.back())]
+	return [step, ""]
+
+func suggestion():
+	var progress = route_progress()
+	if progress[1]:
+		return progress[1]
+	return route[progress[0]] if progress[0]<route.size() else ""
+
+func practice_tip():
+	if level==2 and history.size()>0:
+		return "Fit the marked corner between the green and red centers with white on the white face."
+	if level==2:
+		return ["", "The first turn is done. Turn yellow clockwise, then red counterclockwise.",
+			"Turn red clockwise, then yellow clockwise. Finish by reversing the red turn.",
+			"Turn yellow until the marked corner meets yellow, green and red. Then repeat the three moves."][stage]
+	if stage==1 and level>=3 and hint:
+		return "Follow the arrows one move at a time. Hide the hint when you’re ready."
+	return "Restore six solid colors. Use a hint if you get stuck."
+
+func hint_note():
+	var progress = route_progress()
+	if progress[1]:
+		return "This turn retraces your last move to get back to the practice sequence."
+	var step = progress[0]
+	if level==2:
+		var index = step+3-route.size()
+		if index<0:
+			return "Move the marked corner between yellow, green and red. Its white sticker should be on red."
+		return COURSE[level][6].split("|")[index]
+	return "Move %d of %d"%[step+1,route.size()]
 
 func describe(m):
-	var face = ["right","top","left","bottom","front","back"][cube.FACES.find(m[0])]
 	if m.length()>1 and m[1]!="'":
-		face = "inner slice next to the "+face
-	return "Turn the "+face+" face "+("counterclockwise" if m.ends_with("'") else "clockwise")+"."
-
+		return "Swipe the middle strip along the arrow."
+	var color = cube.center_color(m[0])
+	var direction = "counterclockwise" if m.ends_with("'") else "clockwise"
+	var instruction = "Turn the %s face %s."%[color,direction]
+	return instruction if level<4 else instruction+"    ·    "+m
 
 func lesson():
 	var a = COURSE[level]
@@ -384,15 +416,18 @@ func lesson():
 		var note = notes[idx] if idx<notes.size() else "Follow the arrow."
 		if level==7:
 			note = "Bring the next corner into position." if m[0]=="U" else notes[["R'","D'","R","D"].find(m)]
-		caption("%s    ·    %s"%[m,describe(m)],607,43,24,TEAL,true)
+		caption(describe(m),607,43,24,TEAL,true)
 		caption(note,651,36,18,INK)
 		var action = btn("Tap to demonstrate   ·   %d / %d"%[idx+1,route.size()],420,696,440,43,play.bind(m),"00000000",MUTED,16)
 		action.tooltip_text = "Show this move"
 	else:
-		caption("Practice %d of 3    ·    Restore six solid colors."%stage,83,45,19,MUTED)
+		caption("Practice %d of 3"%stage,74,32,17,TEAL,true)
+		caption(practice_tip(),106,58,18,MUTED)
 		if hint:
-			caption(m+"    ·    "+describe(m),616,50,22,TEAL,true)
-		btn("Hide hint" if hint else "Show hint",553,674,174,48,toggle_hint,"00000000",MUTED)
+			caption(describe(m),605,42,22,TEAL,true)
+			caption(hint_note(),646,37,17,INK)
+		btn("Reset",480,694,148,46,start.bind(level,stage),"1a2334",INK)
+		btn("Hide hint" if hint else "Show hint",652,694,148,46,toggle_hint,PALE,TEAL)
 
 func toggle_hint():
 	hint = not hint
