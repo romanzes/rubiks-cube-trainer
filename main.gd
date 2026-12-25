@@ -500,7 +500,10 @@ func catalog():
 		label(COURSE[i][0] if learn else "%d × %d"%[b.size,b.size],x+22,y+46,332,44,23,INK if unlocked else MUTED,true)
 		label(("Completed" if i<data.level else ("Start lesson" if unlocked else "Locked")) if learn else localize("%d moves")%b.moves.size(),x+22,y+96,260,34,16,MUTED)
 		if unlocked:
-			label("→",x+313,y+88,43,45,25,TEAL,true)
+			var arrow = put(Control.new(),x+313,y+88,24,24)
+			arrow.draw.connect(func():
+				arrow.draw_line(Vector2(2,12),Vector2(21,12),Color(TEAL),2.2,true)
+				arrow.draw_polyline(PackedVector2Array([Vector2(14,5),Vector2(21,12),Vector2(14,19)]),Color(TEAL),2.2,true))
 
 func change_page(delta):
 	page+=delta
