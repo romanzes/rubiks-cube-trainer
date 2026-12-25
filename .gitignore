@@ -1,0 +1,34 @@
+# Godot caches and generated platform files
+.godot/
+.import/
+.mono/
+/android/
+export_credentials.cfg
+*.pck
+*.translation
+
+# Local build and export output
+/build/
+/exports/
+bin/
+obj/
+*.log
+
+# Editor and workstation settings
+.codex/
+.vs/
+.idea/
+.vscode/
+*.user
+*.suo
+.DS_Store
+Thumbs.db
+
+# Local credentials
+.env
+.env.*
+!.env.example
+*.keystore
+*.jks
+*.pfx
+*.pem
