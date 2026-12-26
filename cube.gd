@@ -86,7 +86,7 @@ func build(size):
 						t.set_meta("dir",d)
 
 # Attach the rings before scrambling so they follow the same piece through every turn.
-func mark_corner(location: Vector3):
+func mark_piece(location: Vector3):
 	for part in parts:
 		if not part.position.is_equal_approx(location):
 			continue
